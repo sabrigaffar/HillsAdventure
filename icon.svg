@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Original icon for Hills Adventure: sun, hills, and a little red jeep. Drawn from scratch. -->
+  <rect width="512" height="512" rx="96" fill="#7ec8f2"/>
+  <circle cx="388" cy="108" r="58" fill="#ffd94a"/>
+  <circle cx="388" cy="108" r="76" fill="#ffd94a" opacity="0.35"/>
+  <path d="M0 300 Q128 210 256 292 T512 280 V512 H0 Z" fill="#5da244"/>
+  <path d="M0 372 Q160 300 300 366 T512 352 V512 H0 Z" fill="#3f7d33"/>
+  <g>
+    <rect x="196" y="300" width="120" height="34" rx="10" fill="#d23c2e"/>
+    <path d="M216 300 L232 268 L292 268 L306 300 Z" fill="#d23c2e"/>
+    <rect x="238" y="274" width="46" height="22" rx="4" fill="#bfe6f5"/>
+    <circle cx="224" cy="338" r="26" fill="#22252a"/>
+    <circle cx="224" cy="338" r="11" fill="#e8b93c"/>
+    <circle cx="292" cy="338" r="26" fill="#22252a"/>
+    <circle cx="292" cy="338" r="11" fill="#e8b93c"/>
+  </g>
+  <circle cx="120" cy="330" r="10" fill="#ffd94a"/>
+  <circle cx="420" cy="330" r="10" fill="#ffd94a"/>
+</svg>
