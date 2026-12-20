@@ -21,6 +21,7 @@ var _near_b: Node2D
 var _time: float = 0.0
 var _night_tint: ColorRect
 var _night_alpha := 0.0
+var _last_vp_size := Vector2.ZERO
 
 
 func setup(p_stage: Dictionary, p_follow: Node2D) -> void:
@@ -31,11 +32,19 @@ func setup(p_stage: Dictionary, p_follow: Node2D) -> void:
 
 
 func _viewport_size() -> Vector2:
-	return get_viewport().get_visible_rect().size
+	var vp := get_viewport()
+	if vp == null:
+		return Vector2(1280.0, 720.0)
+	var r := vp.get_visible_rect().size
+	if r.x <= 10.0 or r.y <= 10.0:
+		return Vector2(1280.0, 720.0)
+	return r
 
 
 func _build() -> void:
-	var size := _viewport_size()
+	var vp_size := _viewport_size()
+	_last_vp_size = vp_size
+
 	# Gradient sky.
 	var grad := Gradient.new()
 	grad.set_color(0, stage["sky_top"])
@@ -51,8 +60,10 @@ func _build() -> void:
 	_sky = TextureRect.new()
 	_sky.texture = tex
 	_sky.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_sky.size = vp_size
 	_sky.stretch_mode = TextureRect.STRETCH_SCALE
 	add_child(_sky)
+
 	# Stars (snow stage dusk only).
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 99
@@ -60,16 +71,19 @@ func _build() -> void:
 		var star := Polygon2D.new()
 		star.polygon = _circle_points(rng.randf_range(1.4, 3.2), 6)
 		star.color = Color(1, 1, 1, rng.randf_range(0.5, 0.95))
-		star.position = Vector2(rng.randf_range(0, size.x), rng.randf_range(0, size.y * 0.48))
+		star.position = Vector2(rng.randf_range(0, vp_size.x), rng.randf_range(0, vp_size.y * 0.48))
 		add_child(star)
 		_stars.append(star)
+
 	_night_tint = ColorRect.new()
 	_night_tint.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_night_tint.size = vp_size
 	_night_tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_night_tint.color = Color(0.03, 0.05, 0.14, 0.0)
 	add_child(_night_tint)
+
 	# Sun with a soft glow, top-right.
-	var sun_pos := Vector2(size.x * 0.80, size.y * 0.20)
+	var sun_pos := Vector2(vp_size.x * 0.80, vp_size.y * 0.20)
 	var halo_gradient := Gradient.new()
 	halo_gradient.set_color(0, Color(stage["sun"], 0.55))
 	halo_gradient.set_color(1, Color(stage["sun"], 0.0))
@@ -85,12 +99,14 @@ func _build() -> void:
 	halo.position = sun_pos
 	halo.scale = Vector2(1.65, 1.65)
 	add_child(halo)
+
 	_sun = Polygon2D.new()
 	_sun.polygon = _circle_points(56.0, 28)
 	_sun.color = stage["sun"]
 	_sun.position = sun_pos
 	add_child(_sun)
-	# Clouds (skip on Moon).
+
+	# Clouds (skip on Moon and Mars).
 	if stage["id"] not in ["moon", "mars"]:
 		for i in 6:
 			var cloud := _make_cloud(i)
@@ -98,6 +114,7 @@ func _build() -> void:
 			cloud.set_meta("speed", 7.0 + float(i % 3) * 4.0)
 			add_child(cloud)
 			_clouds.append(cloud)
+
 	# Mountain layers (two copies each, tiled for wrapping).
 	_far_a = _make_mountains(stage["mount_far"], 385.0, 40, false)
 	_far_b = _make_mountains(stage["mount_far"], 385.0, 40, false)
@@ -183,18 +200,16 @@ func _circle_points(radius: float, count: int) -> PackedVector2Array:
 	return pts
 
 
-
 func _ensure_viewport_size() -> void:
-	var vp := get_viewport()
-	if vp == null:
+	var r := _viewport_size()
+	if r == _last_vp_size:
 		return
-	var r := vp.get_visible_rect().size
-	if r.x > 10.0 and r.y > 10.0 and (size.x < r.x * 0.95 or size.y < r.y * 0.95):
-		size = r
-		if _sky != null:
-			_sky.size = r
-		if _night_tint != null:
-			_night_tint.size = r
+	_last_vp_size = r
+	if _sky != null:
+		_sky.size = r
+	if _night_tint != null:
+		_night_tint.size = r
+
 
 func _process(delta: float) -> void:
 	_ensure_viewport_size()
