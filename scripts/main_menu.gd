@@ -670,7 +670,7 @@ func _layout_showcase() -> void:
 	var vw := maxf(size.x, vr.x)
 	var vh := maxf(size.y, vr.y)
 	if _background != null:
-		_background.size = Vector2(vw, vh)
+		_background._ensure_viewport_size()
 	if vw <= 0.0 or vh <= 0.0:
 		return
 	var stage: Dictionary = _stages[_stage_idx]
