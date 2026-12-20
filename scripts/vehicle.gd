@@ -415,28 +415,28 @@ func _physics_process(delta: float) -> void:
 	var brake := controls_enabled and (brake_pressed or (reads_player_input and Input.is_action_pressed("brake")))
 	_wheel_step(0, delta, gas, brake)
 	_wheel_step(1, delta, gas, brake)
-	var grounded: bool = wheel_contact[0] or wheel_contact[1]
-	var hull_contact := chassis.get_contact_count() > 0
-	var car_x := chassis.global_position.x
-	var bend := Vector2.ZERO
-	var gravity := 980.0
-	if terrain != null:
-		gravity = terrain.stage.gravity
-		if terrain.course != null:
-			bend = terrain.course.bend(terrain.metres(car_x))
-	var keyboard_lean := Input.get_axis("lean_left", "lean_right") if reads_player_input else 0.0
-	var lean := clampf(lean_input + keyboard_lean, -1.0, 1.0) if controls_enabled else 0.0
-	var impact := maxf(0.0, _previous_velocity.dot(Vector2.DOWN.rotated(road_angle)))
-	roll.step(delta, grounded or hull_contact, bend, chassis.linear_velocity.x, gravity, lean,
-		impact if grounded and wheel_air_time > 0.16 else 0.0)
-	if terrain != null and terrain.course != null:
-		var material := material_response(terrain.surface_at(car_x))
-		roll.drift(delta, _grip * material.x, lean, grounded)
-		off_edge = absf(roll.offset) + roll.half_track > terrain.course.road_half_width(terrain.metres(car_x))
-	_project_roll()
-	if hull_contact and not _previous_body_contact and _seen_ground:
-		body_impact.emit(maxf(0.0, impact - 120.0) * 0.055 + absf(chassis.angular_velocity) * 1.6)
-	_previous_body_contact = hull_contact
+	# Responsive air pitch balance: tuned per weight class (heavy tanks/monsters vs light formula/buggy)
+	var grounded := wheel_contact[0] or wheel_contact[1]
+	if controls_enabled and not grounded:
+		var balance_dir := lean_input
+		if brake:
+			balance_dir -= 1.0
+		if gas:
+			balance_dir += 0.85
+		balance_dir = clampf(balance_dir, -1.25, 1.25)
+
+		var air_balance := float(_spec.get("air_balance", 1.0))
+		var heavy_boost := 1.35 if chassis.mass >= 8.0 else (0.78 if chassis.mass <= 5.2 else 1.0)
+		var max_spin := 5.8 if chassis.mass >= 8.0 else 4.2
+		var damp_rate := 3.2 if chassis.mass >= 8.0 else 4.6
+
+		if absf(balance_dir) > 0.01:
+			var pitch_torque := chassis.inertia * 14.5 * air_control * air_balance * heavy_boost * balance_dir
+			chassis.apply_torque(pitch_torque)
+			chassis.angular_velocity = clampf(chassis.angular_velocity, -max_spin, max_spin)
+		else:
+			chassis.angular_velocity = lerpf(chassis.angular_velocity, 0.0, 1.0 - exp(-damp_rate * delta))
+
 	# Modular Nitro / Jet Thruster physics & Exhaust Flame
 	if nitro_active and controls_enabled:
 		var jet_mult := 1.48 if str(_mods.get("rear", "none")) == "jet" else 1.0

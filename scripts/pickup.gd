@@ -17,12 +17,12 @@ func setup(p_kind: String, p_pos: Vector2) -> void:
 	position = p_pos
 	_base_y = p_pos.y
 	collision_layer = 8
-	collision_mask = 2
+	collision_mask = 6
 	monitoring = true
 	monitorable = false
 	var shape := CollisionShape2D.new()
 	var circle := CircleShape2D.new()
-	circle.radius = 28.0 if kind == "coin" else (36.0 if kind in ["crate", "ramp"] else 32.0)
+	circle.radius = 30.0 if kind == "coin" else (54.0 if kind in ["crate", "ramp"] else 38.0)
 	shape.shape = circle
 	add_child(shape)
 	_build_visual()
@@ -117,6 +117,7 @@ func _build_visual() -> void:
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
+	area_entered.connect(_on_area_entered)
 	_t = randf() * TAU
 	if kind == "coin":
 		add_to_group("coins")
@@ -141,6 +142,10 @@ func _process(delta: float) -> void:
 	elif kind in ["magnet", "shield"]:
 		var pulse := 1.0 + 0.08 * sin(_t * 5.0)
 		scale = Vector2(pulse, pulse)
+
+
+func _on_area_entered(_area: Area2D) -> void:
+	_on_body_entered(null)
 
 
 func _on_body_entered(_body: Node2D) -> void:

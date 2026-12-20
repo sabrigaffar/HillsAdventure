@@ -60,6 +60,7 @@ static func all_vehicles() -> Array:
 		},
 		{
 			"id": "buggy", "body": "buggy",
+			"air_balance": 0.72,
 			"name_key": "vehicle_buggy", "desc_key": "vehicle_buggy_desc",
 			"cost": 550,
 			"color": Color("#36c7b8"), "color_dark": Color("#17696e"), "color_light": Color("#95f4da"),
@@ -135,6 +136,7 @@ static func all_vehicles() -> Array:
 		},
 		{
 			"id": "monster", "body": "monster",
+			"air_balance": 1.45,
 			"name_key": "vehicle_monster", "desc_key": "vehicle_monster_desc",
 			"cost": 2800,
 			"color": Color("#76ff03"), "color_dark": Color("#33691e"), "color_light": Color("#ccff90"),
@@ -157,6 +159,7 @@ static func all_vehicles() -> Array:
 		},
 		{
 			"id": "formula", "body": "formula",
+			"air_balance": 0.65,
 			"name_key": "vehicle_formula", "desc_key": "vehicle_formula_desc",
 			"cost": 3200,
 			"color": Color("#e53935"), "color_dark": Color("#8e0000"), "color_light": Color("#ff8a80"),
@@ -179,6 +182,7 @@ static func all_vehicles() -> Array:
 		},
 		{
 			"id": "tank", "body": "tank",
+			"air_balance": 1.65,
 			"name_key": "vehicle_tank", "desc_key": "vehicle_tank_desc",
 			"cost": 4200,
 			"color": Color("#556b2f"), "color_dark": Color("#2e3b18"), "color_light": Color("#8fa85b"),

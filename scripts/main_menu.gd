@@ -666,8 +666,11 @@ func _hill_y_at(t: float, vh: float) -> float:
 
 
 func _layout_showcase() -> void:
-	var vw := size.x
-	var vh := size.y
+	var vr := get_viewport().get_visible_rect().size if get_viewport() != null else size
+	var vw := maxf(size.x, vr.x)
+	var vh := maxf(size.y, vr.y)
+	if _background != null:
+		_background.size = Vector2(vw, vh)
 	if vw <= 0.0 or vh <= 0.0:
 		return
 	var stage: Dictionary = _stages[_stage_idx]

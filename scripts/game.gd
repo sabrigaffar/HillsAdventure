@@ -774,6 +774,11 @@ func _build_hud() -> void:
 	hud.name = "HUD"
 	hud.layer = 5
 	add_child(hud)
+	var hud_root := Control.new()
+	hud_root.name = "HudRoot"
+	hud_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hud_root.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	hud.add_child(hud_root)
 
 	# Low-fuel pulsing vignette
 	_low_fuel_vignette = ColorRect.new()
@@ -880,6 +885,7 @@ func _build_hud() -> void:
 	_gas_pedal = PEDAL_SCRIPT.new()
 	_gas_pedal.is_gas = true
 	_gas_pedal.text = I18n.t("gas")
+	_gas_pedal.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	_gas_pedal.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	_gas_pedal.offset_left = -172
 	_gas_pedal.offset_right = -24
@@ -892,6 +898,7 @@ func _build_hud() -> void:
 	_brake_pedal = PEDAL_SCRIPT.new()
 	_brake_pedal.is_gas = false
 	_brake_pedal.text = I18n.t("brake")
+	_brake_pedal.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	_brake_pedal.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	_brake_pedal.offset_left = 24
 	_brake_pedal.offset_right = 172
@@ -904,6 +911,7 @@ func _build_hud() -> void:
 	# Nitro Boost Button above Gas Pedal
 	_nitro_btn = Button.new()
 	_nitro_btn.text = "🔥 " + I18n.t("nitro")
+	_nitro_btn.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	_nitro_btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	_nitro_btn.offset_left = -168
 	_nitro_btn.offset_right = -28

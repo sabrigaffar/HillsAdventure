@@ -183,7 +183,21 @@ func _circle_points(radius: float, count: int) -> PackedVector2Array:
 	return pts
 
 
+
+func _ensure_viewport_size() -> void:
+	var vp := get_viewport()
+	if vp == null:
+		return
+	var r := vp.get_visible_rect().size
+	if r.x > 10.0 and r.y > 10.0 and (size.x < r.x * 0.95 or size.y < r.y * 0.95):
+		size = r
+		if _sky != null:
+			_sky.size = r
+		if _night_tint != null:
+			_night_tint.size = r
+
 func _process(delta: float) -> void:
+	_ensure_viewport_size()
 	_time += delta
 	var cam_x := 0.0
 	if follow != null:
