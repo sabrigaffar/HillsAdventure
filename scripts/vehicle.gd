@@ -416,7 +416,7 @@ func _physics_process(delta: float) -> void:
 	_wheel_step(0, delta, gas, brake)
 	_wheel_step(1, delta, gas, brake)
 	# Responsive air pitch balance: tuned per weight class (heavy tanks/monsters vs light formula/buggy)
-	var grounded := wheel_contact[0] or wheel_contact[1]
+	var grounded: bool = bool(wheel_contact[0]) or bool(wheel_contact[1])
 	if controls_enabled and not grounded:
 		var balance_dir := lean_input
 		if brake:
