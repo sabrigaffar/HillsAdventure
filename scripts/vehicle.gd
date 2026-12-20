@@ -51,6 +51,7 @@ var _pitch_tipped := false
 var _roll_tipped := false
 var _previous_velocity := Vector2.ZERO
 var _previous_body_contact := false
+var hull_contact := false
 var off_edge := false
 var powered := true
 var controls_enabled := true
@@ -155,6 +156,7 @@ func apply_cosmetic(id: String) -> void:
 		badge.modulate = Color("#fff1ae")
 		_body_art.add_child(badge)
 	set_dust_color(tint.lightened(0.35))
+
 
 func set_payload(kg: float, overload: float) -> void:
 	var mass := float(_spec.mass) + maxf(0, kg) / 350.0
@@ -415,23 +417,32 @@ func _physics_process(delta: float) -> void:
 	var brake := controls_enabled and (brake_pressed or (reads_player_input and Input.is_action_pressed("brake")))
 	_wheel_step(0, delta, gas, brake)
 	_wheel_step(1, delta, gas, brake)
-	# Responsive air pitch balance: tuned per weight class (heavy tanks/monsters vs light formula/buggy)
+	hull_contact = chassis.get_contact_count() > 0
+	if hull_contact and not _previous_body_contact:
+		var impact_speed := (chassis.linear_velocity - _previous_velocity).length()
+		if impact_speed > 95.0:
+			body_impact.emit(clampf(impact_speed / 450.0, 0.1, 1.0))
+	_previous_body_contact = hull_contact
+
+	# Responsive air pitch balance: tuned per weight class (matches Godot 2D: gas raises nose CCW, brake lowers nose CW)
 	var grounded: bool = bool(wheel_contact[0]) or bool(wheel_contact[1])
 	if controls_enabled and not grounded:
 		var balance_dir := lean_input
 		if brake:
-			balance_dir -= 1.0
+			balance_dir += 1.0
 		if gas:
-			balance_dir += 0.85
+			balance_dir -= 1.0
 		balance_dir = clampf(balance_dir, -1.25, 1.25)
 
+		var air_stat := float(_spec.get("air", 1.0))
 		var air_balance := float(_spec.get("air_balance", 1.0))
 		var heavy_boost := 1.35 if chassis.mass >= 8.0 else (0.78 if chassis.mass <= 5.2 else 1.0)
 		var max_spin := 5.8 if chassis.mass >= 8.0 else 4.2
 		var damp_rate := 3.2 if chassis.mass >= 8.0 else 4.6
 
 		if absf(balance_dir) > 0.01:
-			var pitch_torque := chassis.inertia * 14.5 * air_control * air_balance * heavy_boost * balance_dir
+			var base_torque := 8.5 + 0.23 * _suspension_level
+			var pitch_torque := chassis.inertia * base_torque * air_stat * air_balance * heavy_boost * balance_dir
 			chassis.apply_torque(pitch_torque)
 			chassis.angular_velocity = clampf(chassis.angular_velocity, -max_spin, max_spin)
 		else:
@@ -503,8 +514,6 @@ func _physics_process(delta: float) -> void:
 		wheel_air_time = 0.0
 	else:
 		wheel_air_time += delta
-		if controls_enabled:
-			chassis.apply_torque((float(brake) - float(gas)) * chassis.inertia * float(_spec.air) * (5.8 + 0.23 * _suspension_level))
 	chassis.angular_velocity = clampf(chassis.angular_velocity, -MAX_ANGULAR_VEL, MAX_ANGULAR_VEL)
 	if terrain != null:
 		var center := chassis.global_position
@@ -619,6 +628,7 @@ func recover_at(x: float) -> void:
 	wheel_air_time = 0.0
 	_previous_velocity = Vector2.ZERO
 	_previous_body_contact = false
+	hull_contact = false
 	_last_track = [null, null]
 	_project_roll()
 
